@@ -7,10 +7,9 @@ export default defineConfig({
     testTimeout: 30000,
     hookTimeout: 60000,
     setupFiles: ['./helpers/setup.ts'],
-    reporters: ['verbose', 'json', 'html'],
+    reporters: ['verbose', 'json'],
     outputFile: {
       json: './reports/test-results.json',
-      html: './reports/index.html',
     },
     coverage: {
       provider: 'v8',

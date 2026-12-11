@@ -50,8 +50,16 @@ beforeAll(async () => {
 
   if (!state.windows.maleWindowId || !state.windows.femaleWindowId) {
     const windows = await adminClient.get('/admin/windows');
-    state.windows.maleWindowId = state.windows.maleWindowId || windows.data.find((w: any) => w.gender === 'male' && w.isActive)?.id;
-    state.windows.femaleWindowId = state.windows.femaleWindowId || windows.data.find((w: any) => w.gender === 'female' && w.isActive)?.id;
+    const maleWin = windows.data.find((w: any) => w.gender === 'male' && w.isActive);
+    const femaleWin = windows.data.find((w: any) => w.gender === 'female' && w.isActive);
+    if (maleWin) {
+      state.windows.maleWindowId = maleWin.id;
+      if (maleWin.hostelId) state.maleHostelId = maleWin.hostelId;
+    }
+    if (femaleWin) {
+      state.windows.femaleWindowId = femaleWin.id;
+      if (femaleWin.hostelId) state.femaleHostelId = femaleWin.hostelId;
+    }
 
     // If no active windows exist, create and activate short-lived test windows
     const ensureWindow = async (gender: 'male' | 'female') => {
@@ -133,7 +141,12 @@ beforeAll(async () => {
   // Ensure a maintenance room exists for negative test cases
   if (!state.rooms.maleRoomMaintenance && state.maleHostelId) {
     const allMaleRooms = await adminClient.get(`/admin/hostels/${state.maleHostelId}/rooms`);
-    const candidate = allMaleRooms.data.find((r: any) => r.status !== 'maintenance' && r.id !== state.rooms?.maleRoom1?.id && r.id !== state.rooms?.maleRoom2?.id);
+    const candidate = allMaleRooms.data.find((r: any) => 
+      r.status !== 'maintenance' && 
+      r.id !== state.rooms?.maleRoom1?.id && 
+      r.id !== state.rooms?.maleRoom2?.id &&
+      r.id !== state.rooms?.maleBookingRoom?.id
+    );
     if (candidate) {
       const patched = await adminClient.patch(`/admin/rooms/${candidate.id}`, { status: 'maintenance' }).catch(() => null);
       if (patched && patched.data) state.rooms.maleRoomMaintenance = patched.data;

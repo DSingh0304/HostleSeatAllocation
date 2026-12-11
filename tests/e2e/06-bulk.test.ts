@@ -43,8 +43,16 @@ beforeAll(async () => {
 
   if (!state.windows.maleWindowId || !state.windows.femaleWindowId) {
     const windows = await adminClient.get('/admin/windows');
-    state.windows.maleWindowId = state.windows.maleWindowId || windows.data.find((w: any) => w.gender === 'male' && w.isActive)?.id;
-    state.windows.femaleWindowId = state.windows.femaleWindowId || windows.data.find((w: any) => w.gender === 'female' && w.isActive)?.id;
+    const maleWin = windows.data.find((w: any) => w.gender === 'male' && w.isActive);
+    const femaleWin = windows.data.find((w: any) => w.gender === 'female' && w.isActive);
+    if (maleWin) {
+      state.windows.maleWindowId = maleWin.id;
+      if (maleWin.hostelId) state.maleHostelId = maleWin.hostelId;
+    }
+    if (femaleWin) {
+      state.windows.femaleWindowId = femaleWin.id;
+      if (femaleWin.hostelId) state.femaleHostelId = femaleWin.hostelId;
+    }
     if (!state.windows.maleWindowId || !state.windows.femaleWindowId) {
       const now = Date.now();
       const opensAt = new Date(now - 60 * 60 * 1000).toISOString();
