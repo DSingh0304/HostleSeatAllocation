@@ -510,8 +510,8 @@ export default function StudentDashboard() {
       )}
 
       {/* Header Bar */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#1A1A1A]/15 px-6 py-3.5 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white border-b border-[#1A1A1A]/15 px-4 sm:px-6 py-3.5 backdrop-blur-md">
+        <div className="w-full flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-[#1A1A1A] flex items-center justify-center text-white font-mono font-bold text-xs">
               RQ
@@ -552,7 +552,7 @@ export default function StudentDashboard() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto p-6 md:p-8">
+      <main className="w-full px-4 sm:px-6 py-6">
         
         {/* Student Identification Banner */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#1A1A1A]/10 pb-6">

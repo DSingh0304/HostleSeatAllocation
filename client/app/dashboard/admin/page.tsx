@@ -15,6 +15,7 @@ import {
   X,
   Shield,
   Layers,
+  BarChart3,
 } from "lucide-react";
 import api from "../../lib/api";
 import { useAuthStore } from "../../store/authStore";
@@ -36,16 +37,25 @@ const TABS = [
 function OverviewTab() {
   const [stats, setStats] = useState<any>(null);
   const [allocations, setAllocations] = useState<any[]>([]);
+  const [occupancy, setOccupancy] = useState<any[]>([]);
 
   useEffect(() => {
     Promise.all([
-      api.get("/admin/stats"),
-      api.get("/admin/allocations?limit=10"),
-    ]).then(([statsRes, allocRes]) => {
+      api.get("/admin/dashboard/stats").catch(() => ({ data: null })),
+      api.get("/admin/allocations?limit=10").catch(() => ({ data: { allocations: [] } })),
+      api.get("/admin/reports/occupancy").catch(() => ({ data: [] })),
+    ]).then(([statsRes, allocRes, occRes]) => {
       setStats(statsRes.data);
-      setAllocations(allocRes.data.allocations || []);
+      setAllocations(allocRes.data?.allocations || []);
+      setOccupancy(Array.isArray(occRes.data) ? occRes.data : []);
     });
   }, []);
+
+  const totalCapacity = stats?.totalCapacity || 0;
+  const occupiedSeats = stats?.occupiedSeats || 0;
+  const availableBeds = Math.max(0, totalCapacity - occupiedSeats);
+  const occupancyRate =
+    totalCapacity > 0 ? Math.round((occupiedSeats / totalCapacity) * 100) : 0;
 
   const cards = stats
     ? [
@@ -56,17 +66,17 @@ function OverviewTab() {
         },
         {
           label: "Confirmed Allocations",
-          value: stats.confirmedAllocations,
+          value: occupiedSeats,
           sub: "ALLOCATED",
         },
         {
           label: "Total Capacity",
-          value: stats.totalCapacity,
+          value: totalCapacity,
           sub: "CAPACITY",
         },
         {
           label: "Occupancy Rate",
-          value: `${stats.occupancyRate ?? 0}%`,
+          value: `${occupancyRate}%`,
           sub: "OCCUPANCY",
         },
         {
@@ -76,11 +86,15 @@ function OverviewTab() {
         },
         {
           label: "Available Beds",
-          value: (stats.totalCapacity || 0) - (stats.occupiedSeats || 0),
+          value: availableBeds,
           sub: "AVAILABLE",
         },
       ]
     : [];
+
+  const donutRadius = 54;
+  const donutCircumference = 2 * Math.PI * donutRadius;
+  const occupiedDash = (occupancyRate / 100) * donutCircumference;
 
   return (
     <div className="space-y-8 text-left font-sans">
@@ -118,6 +132,120 @@ function OverviewTab() {
                 className="h-28 rounded-lg bg-[#F2F2F2] border border-[#1A1A1A]/10 animate-pulse"
               />
             ))}
+      </div>
+
+      {/* Overview Graphs */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Overall Occupancy Donut */}
+        <div className="lg:col-span-4 bg-white border border-[#1A1A1A]/15 p-6 rounded-lg shadow-sm flex flex-col justify-between">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#71717A] font-bold">
+              CAPACITY SPLIT
+            </span>
+            <h2 className="text-lg font-bold tracking-tight text-[#1A1A1A] mt-0.5">
+              Overall Seat Occupancy
+            </h2>
+          </div>
+
+          <div className="my-6 flex items-center justify-center">
+            <div className="relative w-36 h-36 flex items-center justify-center">
+              <svg className="w-36 h-36 -rotate-90" viewBox="0 0 132 132">
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={donutRadius}
+                  fill="none"
+                  stroke="#E5E7EB"
+                  strokeWidth="14"
+                />
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={donutRadius}
+                  fill="none"
+                  stroke="#D82C2C"
+                  strokeWidth="14"
+                  strokeDasharray={`${occupiedDash} ${donutCircumference}`}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold font-mono text-[#1A1A1A]">
+                  {occupancyRate}%
+                </span>
+                <span className="text-[10px] font-mono uppercase text-[#71717A]">
+                  Filled
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[#1A1A1A]/10 text-xs font-mono">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#D82C2C] shrink-0" />
+              <div>
+                <p className="font-bold text-[#1A1A1A]">{occupiedSeats}</p>
+                <p className="text-[10px] text-[#71717A]">Occupied</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#E5E7EB] border border-[#1A1A1A]/20 shrink-0" />
+              <div>
+                <p className="font-bold text-[#1A1A1A]">{availableBeds}</p>
+                <p className="text-[10px] text-[#71717A]">Available</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Hostel-wise Occupancy Bar Chart */}
+        <div className="lg:col-span-8 bg-white border border-[#1A1A1A]/15 p-6 rounded-lg shadow-sm flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#71717A] font-bold">
+                HOSTEL BREAKDOWN
+              </span>
+              <h2 className="text-lg font-bold tracking-tight text-[#1A1A1A] flex items-center gap-2 mt-0.5">
+                <BarChart3 className="w-4 h-4 text-[#D82C2C]" /> Occupancy by Block
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-[#71717A]">
+              {occupancy.length} {occupancy.length === 1 ? "Block" : "Blocks"}
+            </span>
+          </div>
+
+          <div className="space-y-4 flex-1 flex flex-col justify-center">
+            {occupancy.map((h: any) => (
+              <div key={h.id} className="space-y-1.5">
+                <div className="flex justify-between items-baseline text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[#1A1A1A]">{h.name}</span>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 bg-[#F2F2F2] border border-[#1A1A1A]/10 rounded text-[#71717A]">
+                      {h.gender}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[#1A1A1A] font-semibold">
+                    {h.occupied}/{h.totalCapacity}{" "}
+                    <span className="text-[#D82C2C] font-bold">
+                      ({h.occupancyPct}%)
+                    </span>
+                  </span>
+                </div>
+                <div className="w-full h-3 bg-[#F2F2F2] border border-[#1A1A1A]/10 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#D82C2C] rounded-full transition-all duration-500"
+                    style={{ width: `${Math.min(100, h.occupancyPct || 0)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+            {occupancy.length === 0 && (
+              <p className="text-center font-mono text-xs text-[#71717A] py-8">
+                No hostel occupancy data available yet.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Recent Allocations Table */}

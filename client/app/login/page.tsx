@@ -59,7 +59,7 @@ export default function LoginPage() {
       <div className="absolute inset-0 swiss-grid-pattern opacity-40 pointer-events-none"></div>
 
       {/* Top Header Bar */}
-      <header className="w-full max-w-7xl mx-auto flex justify-between items-center py-2 relative z-10">
+      <header className="w-full flex justify-between items-center py-2 relative z-10">
         <Link href="/" className="flex items-center gap-2.5 group cursor-pointer">
           <div className="w-8 h-8 bg-[#1A1A1A] flex items-center justify-center text-white font-mono font-bold text-xs">
             RQ
@@ -196,7 +196,7 @@ export default function LoginPage() {
       </div>
 
       {/* Footer */}
-      <footer className="w-full max-w-7xl mx-auto py-3 border-t border-[#1A1A1A]/10 text-[11px] font-mono text-[#71717A] flex justify-between items-center relative z-10">
+      <footer className="w-full py-3 border-t border-[#1A1A1A]/10 text-[11px] font-mono text-[#71717A] flex justify-between items-center relative z-10">
         <span>© 2026 IIIT Una • ResidentIQ</span>
         <span className="hidden sm:inline">Hostel Allocation Portal</span>
         <span className="text-[#1A1A1A]">Secure Connection</span>

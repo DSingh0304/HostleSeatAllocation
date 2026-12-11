@@ -130,7 +130,7 @@ export default function AllocateTab() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl text-left font-sans">
+    <div className="space-y-6 w-full text-left font-sans">
       <div className="bg-white border border-[#1A1A1A]/15 p-6 sm:p-8 rounded-lg shadow-sm">
         <div className="mb-6 pb-4 border-b border-[#1A1A1A]/10">
           <span className="text-[10px] font-mono uppercase tracking-widest text-[#71717A] font-bold">MANUAL ALLOCATION</span>
